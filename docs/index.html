@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NARA 발굴 재현 파이프라인 — 지표 대시보드</title>
+<meta name="description" content="NARA 소장기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 재현 파이프라인의 실행 대시보드. 코퍼스 선별·판정 풀·방법별 성능·코더 신뢰도·민감도·실행 출처를 한 화면에서 확인한다.">
+<meta name="theme-color" content="#0F5E57">
+<link rel="canonical" href="https://changgi.github.io/nara-discovery-repro/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NARA 발굴 재현 파이프라인 — 지표 대시보드">
+<meta property="og:description" content="수치를 손으로 쓰지 않는다. 모든 지표는 stats.json 한 곳에서 화면까지 흘러온다.">
+<meta property="og:url" content="https://changgi.github.io/nara-discovery-repro/">
+<meta property="og:image" content="https://changgi.github.io/nara-discovery-repro/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NARA 발굴 재현 파이프라인 대시보드 — 방법별 nDCG와 신뢰구간">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F5E57'/%3E%3Cpath d='M8 22V10h3.2l7 8v-8H22v12h-3.2l-7-8v8z' fill='%23F4F1EA'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#F4F1EA;
+    --panel:#FFFDF7;
+    --ink:#14171A;
+    --ink-soft:#4A5560;
+    --rule:#D6CFC0;
+    --rule-strong:#B4AA96;
+    --teal:#0F5E57;
+    --teal-soft:#DCE9E6;
+    --ochre:#8A4F0B;
+    --plum:#6B2B4A;
+    --ok:#1F6B43;
+    --warn:#8A4F0B;
+    --radius:2px;
+    --mono:"SF Mono",ui-monospace,"Cascadia Mono","Noto Sans Mono",Menlo,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{overflow-x:clip;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:17px;line-height:1.65;
+    -webkit-text-size-adjust:100%;touch-action:manipulation;
+    background-image:
+      linear-gradient(to right,rgba(20,23,26,.035) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(20,23,26,.035) 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+  a:hover{color:var(--ochre)}
+  :focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:9}
+  .skip:focus{left:12px;top:12px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px}
+  h1{font-size:clamp(34px,5.4vw,62px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;font-weight:800;max-width:22ch}
+  h2{font-size:clamp(22px,2.4vw,30px);line-height:1.2;letter-spacing:-.01em;margin:0 0 6px;font-weight:700}
+  h3{font-size:19px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+  p{margin:0 0 14px;max-width:70ch;color:var(--ink-soft)}
+  p strong,li strong{color:var(--ink)}
+  .lede{font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:var(--ink-soft);max-width:60ch}
+
+  /* ── header ─────────────────────────────────────────────── */
+  header.masthead{border-bottom:1px solid var(--rule);padding:56px 0 34px;background:
+    radial-gradient(1200px 320px at 12% -10%,rgba(15,94,87,.10),transparent 70%);}
+  .masthead .kicker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}
+  .chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:6px 12px;
+    border:1px solid var(--rule-strong);background:var(--panel);border-radius:999px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--ink-soft)}
+  .chip b{color:var(--ink);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
+  .dot.pending{background:var(--rule-strong)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:end}
+  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;
+    border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;
+    font-family:var(--mono);font-size:13px;letter-spacing:.03em;border-radius:var(--radius);
+    transition:transform .18s ease,background-color .18s ease,color .18s ease}
+  .btn:hover{background:var(--teal);border-color:var(--teal);color:#fff;transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .stamp{border:1px solid var(--rule-strong);background:var(--panel);padding:18px 20px;border-radius:var(--radius)}
+  .stamp dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px}
+  .stamp dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);align-self:center}
+  .stamp dd{margin:0;font-family:var(--mono);font-size:13px;color:var(--ink);overflow-wrap:anywhere;text-align:right}
+
+  /* ── layout ─────────────────────────────────────────────── */
+  main{padding:8px 0 0}
+  section.band{padding:52px 0;border-bottom:1px solid var(--rule)}
+  section.band:last-of-type{border-bottom:0}
+  .band-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:34px;align-items:start;margin-bottom:28px}
+  .band-head .num{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ochre);margin:0 0 6px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+  .card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);padding:20px 22px;min-width:0;
+    transition:border-color .2s ease,box-shadow .2s ease}
+  .card:hover{border-color:var(--rule-strong)}
+  .card .label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+  .big{font-size:clamp(30px,3.2vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
+  .big small{font-size:15px;font-weight:600;color:var(--ink-soft);letter-spacing:0}
+  .sub{font-size:16px;color:var(--ink-soft);margin:8px 0 0}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* funnel */
+  .funnel{display:grid;gap:14px}
+  .fstep{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 92px;gap:16px;align-items:center}
+  .fstep .name{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .bar{height:22px;background:var(--teal-soft);border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--teal);border-radius:2px;transform-origin:left center;
+    animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+  .fstep .v{font-family:var(--mono);font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+  .drops{font-size:16px;color:var(--ink-soft);margin:6px 0 0;padding-left:8px;border-left:2px solid var(--rule)}
+
+  /* segmented */
+  .seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+  .seg button{min-width:56px;min-height:44px;padding:10px 14px;border:0;background:transparent;cursor:pointer;
+    font-family:var(--mono);font-size:13px;color:var(--ink-soft);
+    transition:background-color .18s ease,color .18s ease}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .seg button:hover{background:var(--teal-soft);color:var(--ink)}
+  .seg button[aria-pressed="true"]:hover{background:var(--ink);color:var(--paper)}
+
+  /* chart */
+  .chart{width:100%;height:auto;display:block;overflow:visible}
+  .chart text{font-family:var(--mono);font-size:11px;fill:var(--ink-soft)}
+  .chart .axis{stroke:var(--rule-strong);stroke-width:1}
+  .chart .gridline{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 4}
+  .chart .series{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:16px;color:var(--ink-soft)}
+  .legend li{display:inline-flex;align-items:center;gap:8px}
+  .swatch{width:14px;height:4px;border-radius:2px}
+
+  /* method rows */
+  .mrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,120px);gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--rule)}
+  .mrow:last-child{border-bottom:0}
+  .mrow .mname{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+  .mrow .mname span{display:block;font-family:var(--sans);font-size:12px;color:var(--ink-soft);letter-spacing:0}
+  .whisker{position:relative;height:26px}
+  .whisker .track{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--rule)}
+  .whisker .ci{position:absolute;top:9px;height:8px;background:var(--teal-soft);border:1px solid var(--teal);border-radius:2px}
+  .whisker .pt{position:absolute;top:6px;width:3px;height:14px;background:var(--ink);border-radius:1px}
+  .val{font-family:var(--mono);font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+  .val em{font-style:normal;color:var(--ink-soft);font-size:12px;display:block}
+
+  /* table */
+  .tablewrap{overflow-x:auto;border:1px solid var(--rule);background:var(--panel);border-radius:var(--radius)}
+  table{border-collapse:collapse;width:100%;font-size:16px;min-width:520px}
+  caption{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding:12px 16px 0}
+  th,td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--rule)}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;background:rgba(15,94,87,.04)}
+  td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr:last-child td{border-bottom:0}
+
+  /* notes */
+  .note{border-left:3px solid var(--ochre);background:rgba(138,79,11,.06);padding:14px 18px;margin:18px 0 0;font-size:16px;color:var(--ink-soft);border-radius:0 2px 2px 0}
+  .note b{color:var(--ink)}
+  .verdict{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 12px;border-radius:999px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.04em;border:1px solid var(--rule-strong);background:var(--panel);color:var(--ink)}
+  .verdict.ok{border-color:var(--ok);color:var(--ok)}
+  .verdict.warn{border-color:var(--warn);color:var(--warn)}
+
+  /* code block */
+  .steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+  .steps li{position:relative;padding:16px 18px 16px 56px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);min-width:0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;
+    background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:13px;display:grid;place-items:center}
+  .cmd{display:flex;align-items:center;gap:10px;margin:8px 0 0;background:var(--ink);color:#EDE7DA;border-radius:2px;padding:10px 12px;min-width:0}
+  .cmd code{font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:nowrap;flex:1 1 auto;min-width:0;color:#EDE7DA}
+  .cmd button{flex:none;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#EDE7DA;
+    font-family:var(--mono);font-size:11px;letter-spacing:.06em;cursor:pointer;border-radius:2px;transition:background-color .18s ease,color .18s ease}
+  .cmd button:hover{background:#EDE7DA;color:var(--ink)}
+  .steps p{margin:8px 0 0;font-size:16px}
+
+  /* footer */
+  footer.site{border-top:1px solid var(--rule);padding:44px 0 36px;margin-top:8px;background:linear-gradient(180deg,rgba(15,94,87,.05),transparent 60%)}
+  footer.site .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:32px}
+  footer.site h3{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px}
+  footer.site ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  footer.site li{font-size:16px;color:var(--ink-soft)}
+  footer.site a{display:inline-flex;align-items:center;min-height:44px}
+  .colophon{border-top:1px solid var(--rule);margin-top:32px;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;
+    font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+
+  /* reveal animation (reduced-motion 에서 제거) */
+  .reveal{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+  .reveal.d1{animation-delay:.06s}.reveal.d2{animation-delay:.12s}.reveal.d3{animation-delay:.18s}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+    .band-head{grid-template-columns:minmax(0,1fr);gap:14px}
+    .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    footer.site .cols{grid-template-columns:minmax(0,1fr);gap:24px}
+  }
+  @media (max-width:620px){
+    body{font-size:16px}
+    .wrap{padding:0 16px}
+    .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+    .fstep{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"name v" "bar bar"}
+    .fstep .name{grid-area:name}.fstep .bar{grid-area:bar}.fstep .v{grid-area:v}
+    .mrow{grid-template-columns:minmax(0,1fr) minmax(0,96px);grid-template-areas:"name val" "bar bar"}
+    .mrow .mname{grid-area:name}.mrow .whisker{grid-area:bar}.mrow .val{grid-area:v}
+    h1{max-width:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal,.bar i{animation:none}
+    .btn,.card,.seg button,.cmd button{transition:none}
+  }
+  @media print{.reveal{animation:none}.btn,.seg{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="kicker reveal">
+      <span class="chip"><span class="dot" id="statusDot"></span><b id="statusText">데이터 읽는 중</b></span>
+      <span class="chip">NARA Catalog API v2</span>
+      <span class="chip">Snakemake · Quarto</span>
+      <span class="chip">MIT</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow reveal">Reproducibility dashboard · 기록 발굴 방법론</p>
+        <h1 class="reveal d1">숫자를 손으로 쓰지 않는 논문</h1>
+        <p class="lede reveal d2">수집부터 코더 간 신뢰도까지, 모든 정량 수치는 <strong>stats.json</strong> 한 곳에서 원고와 이 화면으로 흘러갑니다. 데이터가 바뀌면 문장이 아니라 파이프라인을 다시 돌립니다.</p>
+        <div class="hero-links reveal d3">
+          <a class="btn" href="https://github.com/changgi/nara-discovery-repro">저장소 열기</a>
+          <a class="btn ghost" href="https://github.com/changgi/nara-discovery-repro/blob/main/skill/SKILL.md">스킬 문서</a>
+          <a class="btn ghost" href="#reproduce">재현 절차</a>
+        </div>
+      </div>
+      <aside class="stamp reveal d2" aria-label="실행 출처">
+        <dl>
+          <dt>시드</dt><dd id="mSeed">—</dd>
+          <dt>설정 해시</dt><dd id="mConfig">—</dd>
+          <dt>커밋</dt><dd id="mCommit">—</dd>
+          <dt>모드</dt><dd id="mMode">—</dd>
+          <dt>생성</dt><dd id="mGenerated">—</dd>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 01 코퍼스 -->
+  <section class="band" id="corpus">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">01 — 코퍼스</p><h2>수집에서 분석 대상까지</h2></div>
+        <p>식별자 완전 중복과 제목 3-gram 자카드 근사 중복을 걷어냅니다. 제거는 빠짐없이, 남기는 판단은 설정 파일에서만 합니다. 남은 비율이 곧 재현 가능한 분석 범위입니다.</p>
+      </div>
+      <div class="grid g4" id="corpusCards"></div>
+      <div class="card" style="margin-top:18px">
+        <p class="label">선별 흐름</p>
+        <div class="funnel" id="funnel"></div>
+        <p class="drops" id="dropNote">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 판정 풀 · 정답 -->
+  <section class="band" id="gold">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">02 — 판정 풀</p><h2>무엇을 정답으로 삼았는가</h2></div>
+        <p>판정은 depth-k 풀링으로 합니다. 각 방법의 상위 k건 합집합만 판정하므로, 어떤 방법도 풀 밖 문서로 평가에서 이득을 볼 수 없습니다. 두 코더가 합치한 건만 정답으로 채택하고 불일치 건수는 숨기지 않습니다.</p>
+      </div>
+      <div class="grid g3" id="goldCards"></div>
+      <p class="note"><b>회수율의 범위.</b> 회수율은 판정 풀 내부에서 정의된 값입니다. 미판정 레코드는 비관련이 아니라 판정되지 않은 것이므로 전체 컬렉션 회수율로 확대 해석하지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 03 성능 -->
+  <section class="band" id="performance">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">03 — 발굴 성능</p><h2>방법별 nDCG와 신뢰구간</h2></div>
+        <p>어휘 기반(TF-IDF)을 베이스라인으로, 의미 기반(임베딩)을 제안 방법으로 두고, 두 순위를 합친 RRF를 세 번째로 함께 봅니다. 신뢰구간은 쿼리 단위 재표집입니다.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <p class="label" style="margin:0">nDCG@k · 점 = 점추정, 띠 = 95% 구간</p>
+          <div class="seg" role="group" aria-label="k 선택" id="kSeg"></div>
+        </div>
+        <div id="methodRows"></div>
+        <p class="sub" id="perQueryNote"></p>
+      </div>
+
+      <div class="grid g2" style="margin-top:18px">
+        <div class="card">
+          <p class="label">회수율 곡선 · R@k</p>
+          <svg class="chart" id="recallChart" viewBox="0 0 520 280" role="img" aria-labelledby="recallTitle">
+            <title id="recallTitle">k에 따른 방법별 회수율 곡선</title>
+          </svg>
+          <ul class="legend" id="recallLegend"></ul>
+        </div>
+        <div class="card">
+          <p class="label">대응 비교 · nDCG 차이</p>
+          <div id="deltaBlock"></div>
+          <div class="tablewrap" style="margin-top:16px">
+            <table>
+              <caption>쿼리별 nDCG (점추정)</caption>
+              <thead><tr><th scope="col">쿼리</th><th scope="col" class="num" data-m="lexical">어휘</th><th scope="col" class="num" data-m="embedding">임베딩</th><th scope="col" class="num" data-m="rrf">RRF</th></tr></thead>
+              <tbody id="perQueryTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 신뢰도 -->
+  <section class="band" id="reliability">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">04 — 코더 간 신뢰도</p><h2>κ 하나로 말하지 않는다</h2></div>
+        <p>관련 문서가 희소한 발굴 과제에서는 유병률 역설로 Cohen κ가 실제 일치도보다 낮게 나옵니다. 그래서 일치율·κ·Krippendorff α·Gwet AC1을 함께 제시하고, 차이가 나면 그 이유를 씁니다.</p>
+      </div>
+      <div class="grid g4" id="irrCards"></div>
+      <div class="tablewrap" style="margin-top:18px">
+        <table>
+          <caption>쿼리별 Cohen κ · 쿼리 수가 적으면 구간 대신 이 표를 봅니다</caption>
+          <thead><tr><th scope="col">쿼리</th><th scope="col">지표</th><th scope="col" class="num">값</th><th scope="col" class="num">판정 단위</th></tr></thead>
+          <tbody id="irrQueryTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 민감도 -->
+  <section class="band" id="sensitivity">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">05 — 민감도</p><h2>임의 선택이 결론을 바꾸는가</h2></div>
+        <p>중복 임계값과 정답 구성 규칙은 정당화가 필요한 선택입니다. 값을 흔들어 결론이 서는지 확인하고, 흔들리면 그 사실 자체를 결과로 보고합니다.</p>
+      </div>
+      <div class="grid g3" id="sensCards"></div>
+      <div class="tablewrap" style="margin-top:18px">
+        <table>
+          <caption>민감도 분석 원자료 (tab03)</caption>
+          <thead><tr><th scope="col">변수</th><th scope="col">값</th><th scope="col">방법</th><th scope="col" class="num">분석 대상</th><th scope="col" class="num">정답 / 관련</th><th scope="col" class="num">nDCG</th></tr></thead>
+          <tbody id="sensTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 재현 -->
+  <section class="band" id="reproduce">
+    <div class="wrap">
+      <div class="band-head">
+        <div><p class="num">06 — 재현</p><h2>세 줄이면 같은 숫자가 나온다</h2></div>
+        <p>Snakemake가 없는 폐쇄망에서는 같은 DAG를 직접 실행하는 대체 러너를 씁니다. 어느 쪽이든 결과는 고정 스냅샷과 대조되어 다르면 실패합니다.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>실행 — 파이프라인 한 번</h3>
+          <div class="cmd"><code>python scripts/reproduce.py --jobs 4</code><button type="button" data-copy>복사</button></div>
+          <p>오프라인 fixture로 전체 DAG를 돌리고, 실행 증거를 <span class="mono">results/final/repro_manifest.json</span>에 남깁니다.</p>
+        </li>
+        <li>
+          <h3>대조 — 고정 스냅샷과 비교</h3>
+          <div class="cmd"><code>python scripts/verify_repro.py</code><button type="button" data-copy>복사</button></div>
+          <p>수치 불일치·키 누락과 함께 <strong>구간이 점추정을 감싸는가</strong> 같은 정합성 불변식을 검사합니다.</p>
+        </li>
+        <li>
+          <h3>검수 — 품질 하네스</h3>
+          <div class="cmd"><code>python harness/check.py --with-tests</code><button type="button" data-copy>복사</button></div>
+          <p>환경·산출물·스키마·재현성·원고 정합·페이지·테스트 7개 게이트를 통과해야 배포합니다.</p>
+        </li>
+      </ol>
+      <p class="note" id="provNote">—</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>NARA 발굴 재현 파이프라인</h3>
+        <p style="max-width:44ch">해외 소장 한국 기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 연구 소프트웨어. 원고의 모든 수치는 <span class="mono">results/final/stats.json</span>을 경유합니다.</p>
+      </div>
+      <div>
+        <h3>바로가기</h3>
+        <ul>
+          <li><a href="https://github.com/changgi/nara-discovery-repro">GitHub 저장소</a></li>
+          <li><a href="https://github.com/changgi/nara-discovery-repro#readme">README · 재현 절차</a></li>
+          <li><a href="https://github.com/changgi/nara-discovery-repro/tree/main/manuscript">원고 (Quarto)</a></li>
+          <li><a href="https://github.com/changgi/korea-records-paper-v20">연계 논문 v20</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>출처 · 라이선스</h3>
+        <ul>
+          <li>데이터: NARA Catalog API v2 (공개 메타데이터)</li>
+          <li>라이선스: MIT · 인용 <span class="mono">CITATION.cff</span></li>
+          <li>버전: <span class="mono" id="footVersion">v1.0.0</span></li>
+          <li>화면 수치: <span class="mono" id="footStamp">—</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">
+      <span>© 2026 송창기 · 국가기록원 기록관리교육센터</span>
+      <span>수치는 파이프라인 산출물에서만 읽습니다 · 손으로 입력한 값 0개</span>
+    </div>
+  </div>
+</footer>
+
+<script defer>
+(function () {
+  "use strict";
+  var COLORS = { lexical: "#4A5560", embedding: "#0F5E57", rrf: "#8A4F0B" };
+  var LABELS = { lexical: "어휘 (TF-IDF)", embedding: "임베딩", rrf: "RRF 융합" };
+  var state = { data: null, k: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  }); }
+  function n(v, d) {
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    return Number(v).toFixed(d === undefined ? 3 : d);
+  }
+  function pct(v, d) { return v === null || v === undefined ? "—" : n(v, d === undefined ? 1 : d) + "%"; }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function card(label, value, sub) {
+    var c = el("div", "card");
+    c.appendChild(el("p", "label", esc(label)));
+    c.appendChild(el("p", "big", value));
+    if (sub) c.appendChild(el("p", "sub", sub));
+    return c;
+  }
+
+  function load() {
+    fetch("data.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("data.json " + r.status); return r.json(); })
+      .then(function (data) { state.data = data; render(data); })
+      .catch(function (err) {
+        $("statusText").textContent = "데이터 없음";
+        $("statusDot").className = "dot pending";
+        $("funnel").appendChild(el("p", "sub", "data.json 을 읽지 못했습니다. <span class='mono'>python scripts/build_dashboard.py</span> 로 생성한 뒤 다시 여세요. (" + esc(err.message) + ")"));
+      });
+  }
+
+  function render(d) {
+    $("statusText").textContent = "파이프라인 산출물 연결됨";
+    $("statusDot").className = "dot";
+    var meta = d.meta || {};
+    $("mSeed").textContent = meta.seed == null ? "—" : meta.seed;
+    $("mConfig").textContent = meta.config_sha256_12 || "—";
+    $("mCommit").textContent = meta.git_commit || "—";
+    $("mMode").textContent = meta.offline_mode ? "offline fixture" : "online API";
+    $("mGenerated").textContent = shortTime(meta.pipeline_generated_at || meta.generated_at);
+    $("footStamp").textContent = shortTime(meta.generated_at);
+
+    renderCorpus(d.corpus || {}, d.gold || {});
+    renderGold(d.gold || {});
+    renderPerformance(d.evaluation || {});
+    renderIrr(d.irr || {});
+    renderSensitivity(d.sensitivity || {});
+    renderProvenance(d, meta);
+  }
+
+  function shortTime(iso) {
+    if (!iso) return "—";
+    var t = String(iso).replace("T", " ");
+    return t.replace(/\+.*$/, "").replace(/Z$/, "").slice(0, 16) + " UTC";
+  }
+
+  function renderCorpus(c, g) {
+    var box = $("corpusCards"); box.innerHTML = "";
+    box.appendChild(card("수집", n(c.collected, 0) + " <small>건</small>", "NARA Catalog API v2 · 쿼리 " + n(g.queries, 0) + "개"));
+    box.appendChild(card("분석 대상", n(c.analyzed, 0) + " <small>건</small>", "수집 대비 잔존 " + pct(c.retention_pct)));
+    box.appendChild(card("중복 제거", n((c.exact_dup || 0) + (c.near_dup || 0), 0) + " <small>건</small>", "완전 " + n(c.exact_dup, 0) + " · 근사 " + n(c.near_dup, 0)));
+    box.appendChild(card("임계값", n(c.dedup_threshold, 2), "제목 문자 3-gram 자카드"));
+
+    var total = c.collected || 1;
+    var v0 = c.collected || 0;
+    var v1 = v0 - (c.short_title || 0);
+    var v2 = v1 - (c.exact_dup || 0);
+    var v3 = v2 - (c.near_dup || 0);
+    var steps = [
+      { name: "수집", v: v0, note: "NARA Catalog API v2" },
+      { name: "짧은 제목 제외", v: v1, note: "−" + n(c.short_title, 0) + "건 (제목 4자 미만)" },
+      { name: "완전 중복 제거", v: v2, note: "−" + n(c.exact_dup, 0) + "건 (식별자 중복)" },
+      { name: "근사 중복 제거", v: v3, note: "−" + n(c.near_dup, 0) + "건 (자카드 ≥ " + n(c.dedup_threshold, 2) + ")" }
+    ];
+    var f = $("funnel"); f.innerHTML = "";
+    steps.forEach(function (s, i) {
+      var row = el("div", "fstep");
+      var name = el("div", "name", esc(s.name));
+      var note = el("span", null, esc(s.note));
+      note.style.display = "block";
+      note.style.marginTop = "2px";
+      note.style.fontSize = "12px";
+      note.style.letterSpacing = "0";
+      note.style.textTransform = "none";
+      note.style.color = "var(--ink-soft)";
+      name.appendChild(note);
+      row.appendChild(name);
+      var bar = el("div", "bar");
+      var fill = el("i");
+      fill.style.width = Math.max(1.5, Math.round(1000 * (s.v || 0) / total) / 10) + "%";
+      fill.style.animationDelay = (i * 70) + "ms";
+      if (i === steps.length - 1) { fill.style.background = "var(--ochre)"; }
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el("div", "v", n(s.v, 0) + "<em style='display:block;font-size:11px;color:var(--ink-soft)'>" + pct(100 * (s.v || 0) / total) + "</em>"));
+      f.appendChild(row);
+    });
+    $("dropNote").textContent = "제거 합계 " + n((c.short_title || 0) + (c.exact_dup || 0) + (c.near_dup || 0), 0)
+      + "건 — 제거 사유는 clean_report.json 에 건별로 남습니다. 수치 합이 맞지 않으면 verify_repro 의 corpus_balance 불변식이 실패합니다.";
+  }
+
+  function renderGold(g) {
+    var box = $("goldCards"); box.innerHTML = "";
+    var pool = g.pool || {};
+    box.appendChild(card("판정 건수", n(g.annotated, 0) + " <small>건</small>", "두 코더 독립 판정"));
+    box.appendChild(card("정답 채택", n(g.resolved, 0) + " <small>건</small>", "불일치 " + n(g.unresolved, 0) + "건은 평가 제외 · 관련 " + n(g.relevant, 0)));
+    box.appendChild(card("판정 풀", n(pool.n_pool, 0) + " <small>건</small>", "depth " + n(pool.depth, 0) + " · 방법 간 중복 " + pct((pool.overlap_rate || 0) * 100, 0)
+      + " · 코더 1인 약 " + n(pool.est_minutes_per_coder, 0) + "분"));
+  }
+
+  function renderPerformance(e) {
+    var methods = e.methods || [];
+    var ks = (e.top_k || []).map(String);
+    if (!state.k) state.k = String(e.primary_k || ks[ks.length - 1] || "");
+    var seg = $("kSeg"); seg.innerHTML = "";
+    ks.forEach(function (k) {
+      var b = el("button", null, "k=" + k);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(k === state.k));
+      b.addEventListener("click", function () {
+        state.k = k;
+        Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        drawMethods(methods, k);
+      });
+      seg.appendChild(b);
+    });
+    drawMethods(methods, state.k);
+    drawRecall(methods, ks);
+    drawDelta(e);
+
+    var note = $("perQueryNote");
+    if (e.ci_coarse) {
+      note.innerHTML = "쿼리 " + n((e.per_query_ndcg && Object.keys(e.per_query_ndcg.lexical || {}).length) || 0, 0)
+        + "개로 계산한 <b>거친</b> 구간입니다(재표집 단위: " + esc(e.ci_unit || "query") + "). 구간이 0을 포함하는 것은 '차이 없음'이 아니라 '이 표본으로 방향을 정할 수 없음'입니다.";
+    } else {
+      note.textContent = "재표집 단위 " + (e.ci_unit || "query") + " · " + n(e.bootstrap_n, 0) + "회 · " + (e.ci_level ? (e.ci_level * 100) : 95) + "% 구간";
+    }
+    renderPerQuery(e);
+  }
+
+  function drawMethods(methods, k) {
+    var host = $("methodRows"); host.innerHTML = "";
+    var vals = methods.map(function (m) { return (m.per_k[k] || {}).ndcg || { value: 0, lo: null, hi: null }; });
+    var lo = Math.min.apply(null, vals.map(function (v) { return v.lo == null ? v.value : v.lo; }));
+    var hi = Math.max.apply(null, vals.map(function (v) { return v.hi == null ? v.value : v.hi; }));
+    var min = Math.max(0, Math.min(lo, 0) - 0.02), max = Math.min(1, Math.max(hi, 0.1) + 0.02);
+    var span = Math.max(0.001, max - min);
+
+    methods.forEach(function (m, i) {
+      var v = vals[i];
+      var row = el("div", "mrow");
+      var name = el("div", "mname", esc(LABELS[m.method] || m.method) + "<span>" + esc(m.backend || "") + "</span>");
+      row.appendChild(name);
+      var w = el("div", "whisker");
+      w.appendChild(el("div", "track"));
+      if (v.lo != null && v.hi != null) {
+        var ci = el("div", "ci");
+        ci.style.left = (100 * (v.lo - min) / span) + "%";
+        ci.style.width = Math.max(1, 100 * (v.hi - v.lo) / span) + "%";
+        w.appendChild(ci);
+      }
+      var pt = el("div", "pt");
+      pt.style.left = "calc(" + (100 * (v.value - min) / span) + "% - 1.5px)";
+      w.appendChild(pt);
+      row.appendChild(w);
+      row.appendChild(el("div", "val", n(v.value, 3) + "<em>" + (v.lo == null ? "" : "[" + n(v.lo, 2) + ", " + n(v.hi, 2) + "]") + "</em>"));
+      host.appendChild(row);
+    });
+  }
+
+  function drawRecall(methods, ks) {
+    var svg = $("recallChart");
+    var W = 520, H = 280, L = 46, R = 14, T = 16, B = 34;
+    var xs = (ks.length > 1 ? ks.map(Number) : [1, 2]);
+    var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+    var x = function (k) { return L + (W - L - R) * ((k - xMin) / Math.max(1, xMax - xMin)); };
+    var y = function (v) { return T + (H - T - B) * (1 - v); };
+    var parts = [];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      parts.push('<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/>');
+      parts.push('<text x="' + (L - 8) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + t.toFixed(2) + "</text>");
+    });
+    parts.push('<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>');
+    parts.push('<line class="axis" x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + y(0) + '"/>');
+    ks.forEach(function (k) {
+      parts.push('<text x="' + x(Number(k)).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle">' + k + "</text>");
+    });
+
+    var legend = $("recallLegend"); legend.innerHTML = "";
+    methods.forEach(function (m) {
+      var pts = [];
+      ks.forEach(function (k) {
+        var cell = (m.per_k[k] || {}).recall;
+        if (cell) pts.push([x(Number(k)), y(cell.value)]);
+      });
+      if (pts.length > 1) {
+        var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+        parts.push('<path class="series" stroke="' + (COLORS[m.method] || "#14171A") + '" d="' + d + '"/>');
+      }
+      pts.forEach(function (p) {
+        parts.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="' + (COLORS[m.method] || "#14171A") + '"/>');
+      });
+      var li = el("li");
+      var sw = el("span", "swatch"); sw.style.background = COLORS[m.method] || "#14171A";
+      li.appendChild(sw);
+      li.appendChild(document.createTextNode((LABELS[m.method] || m.method) + " — " + n(((m.per_k[String(state.k)] || {}).recall || {}).value, 3) + " @k=" + state.k));
+      legend.appendChild(li);
+    });
+    svg.innerHTML = '<title id="recallTitle">k에 따른 방법별 회수율 곡선</title>' + parts.join("");
+  }
+
+  function drawDelta(e) {
+    var host = $("deltaBlock"); host.innerHTML = "";
+    var d = e.delta || {};
+    if (d.mean == null) { host.appendChild(el("p", "sub", "대응 비교를 계산하지 못했습니다.")); return; }
+    var ok = d.excludes_zero;
+    var verdict = el("span", "verdict " + (ok ? "ok" : "warn"),
+      ok ? "0을 포함하지 않음" : "0을 포함함");
+    host.appendChild(verdict);
+    var p = el("p", "big", (d.mean > 0 ? "+" : "") + n(d.mean, 3));
+    p.style.margin = "14px 0 4px";
+    host.appendChild(p);
+    host.appendChild(el("p", "sub", esc(d.label || "") + " · 95% 구간 [" + n(d.lo, 3) + ", " + n(d.hi, 3) + "]"
+      + (d.p_gt_zero != null ? " · 양수 비율 " + n(d.p_gt_zero, 3) : "")));
+    var trail = el("p", "sub", ok
+      ? "구간이 0을 벗어나 방향은 읽을 수 있으나, 쿼리 수가 적어 크기는 과신하지 않습니다."
+      : "이 표본으로는 두 방법의 우열을 정할 수 없습니다. 쿼리를 늘리거나 판정을 늘려야 합니다.");
+    trail.style.marginTop = "10px";
+    host.appendChild(trail);
+  }
+
+  function renderPerQuery(e) {
+    var body = $("perQueryTable"); body.innerHTML = "";
+    var per = e.per_query_ndcg || {};
+    var qs = Object.keys(per.lexical || per.embedding || per.rrf || {});
+    qs.forEach(function (q) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, esc(q)));
+      ["lexical", "embedding", "rrf"].forEach(function (m) {
+        var v = (per[m] || {})[q];
+        tr.appendChild(el("td", "num", v == null ? "—" : n(v, 3)));
+      });
+      body.appendChild(tr);
+    });
+    if (!qs.length) body.appendChild(el("tr", null, "<td colspan='4'>쿼리별 값이 없습니다.</td>"));
+  }
+
+  function renderIrr(irr) {
+    var box = $("irrCards"); box.innerHTML = "";
+    var overall = irr.overall || {};
+    var order = [["percent_agreement", "단순 일치율"], ["cohen_kappa", "Cohen κ"], ["krippendorff_alpha", "Krippendorff α"], ["gwet_ac1", "Gwet AC1"]];
+    order.forEach(function (pair) {
+      var v = overall[pair[0]];
+      if (!v) return;
+      box.appendChild(card(pair[1], n(v.value, 3), v.lo == null ? "판정 단위 " + n(irr.n_units, 0) + "건" : "95% [" + n(v.lo, 3) + ", " + n(v.hi, 3) + "]"));
+    });
+    var body = $("irrQueryTable"); body.innerHTML = "";
+    (irr.per_query || []).forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, esc(r.query)));
+      tr.appendChild(el("td", null, esc(r.metric)));
+      tr.appendChild(el("td", "num", n(r.value, 3)));
+      tr.appendChild(el("td", "num", n(r.n, 0)));
+      body.appendChild(tr);
+    });
+    if (!(irr.per_query || []).length) body.appendChild(el("tr", null, "<td colspan='4'>쿼리별 신뢰도가 없습니다.</td>"));
+  }
+
+  function renderSensitivity(s) {
+    var box = $("sensCards"); box.innerHTML = "";
+    box.appendChild(card("임계값 민감도", pct(s.spread_pct, 2), "분석 대상 " + (s.n_range || "—") + "건 · 임계값 " + (s.dedup_thresholds || "—")));
+    box.appendChild(card("정답 규칙", esc(String(s.gold_rules || "—")), "규칙별 우세 방법이 바뀌는지 확인"));
+    var v = el("span", "verdict " + (s.stable ? "ok" : "warn"), s.stable ? "결론 안정" : "결론 흔들림");
+    var c = el("div", "card");
+    c.appendChild(el("p", "label", "판정"));
+    c.appendChild(v);
+    c.appendChild(el("p", "sub", s.stable ? "규칙을 바꿔도 우세 방법이 같습니다." : "규칙에 따라 우세 방법이 달라집니다 — 그 사실을 결과로 보고합니다."));
+    box.appendChild(c);
+
+    var body = $("sensTable"); body.innerHTML = "";
+    (s.rows || []).forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, esc(r.parameter)));
+      tr.appendChild(el("td", null, esc(r.value)));
+      tr.appendChild(el("td", null, esc(r.method)));
+      tr.appendChild(el("td", "num", r.n_analyzed == null ? "—" : n(r.n_analyzed, 0)));
+      tr.appendChild(el("td", "num", r.n_gold == null ? "—" : n(r.n_gold, 0) + " / " + n(r.n_relevant, 0)));
+      tr.appendChild(el("td", "num", n(r.ndcg, 3)));
+      body.appendChild(tr);
+    });
+    if (!(s.rows || []).length) body.appendChild(el("tr", null, "<td colspan='6'>민감도 표가 없습니다.</td>"));
+  }
+
+  function renderProvenance(d, meta) {
+    var pk = meta.packages || {};
+    $("provNote").innerHTML = "<b>실행 출처.</b> 생성 " + esc(shortTime(meta.pipeline_generated_at || meta.generated_at))
+      + " · 시드 " + esc(meta.seed) + " · 설정 <span class='mono'>" + esc(meta.config_sha256_12 || "—") + "</span>"
+      + " · Python " + esc(pk.python || "—") + " · numpy " + esc(pk.numpy || "—") + " · pandas " + esc(pk.pandas || "—")
+      + " · 통계 키 " + esc((d.provenance || {}).keys || "—") + "개. 같은 설정·같은 시드면 같은 값이 나오고, 다르면 verify_repro 가 실패합니다.";
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t && t.hasAttribute && t.hasAttribute("data-copy")) {
+      var code = t.parentElement.querySelector("code");
+      if (!code) return;
+      var text = code.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var old = t.textContent; t.textContent = "복사됨";
+          setTimeout(function () { t.textContent = old; }, 1400);
+        }).catch(function () { t.textContent = "수동 복사"; });
+      } else {
+        t.textContent = "수동 복사";
+      }
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

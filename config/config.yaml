@@ -1,0 +1,102 @@
+# =============================================================
+#  NARA AI Discovery — 재현 파이프라인 설정
+#  이 파일의 값만 바꾸면 전체 파이프라인이 동일하게 재실행된다.
+# =============================================================
+
+project:
+  name: nara-ai-discovery
+  seed: 20260729          # 모든 무작위 연산의 단일 시드
+  offline: true           # true 이면 네트워크 없이 fixture 로 동작
+paths:
+  raw: "results/raw"
+  interim: "results/interim"
+  final: "results/final"
+  figures: "results/figures"
+  tables: "results/tables"
+
+# ---------------- 1. 수집 ----------------
+# API 키는 여기에 적지 않는다. 환경변수 NARA_API_KEY 로 읽는다.
+#   export NARA_API_KEY='...'      (발급 문의: Catalog_API@nara.gov)
+# 기본 쿼터는 월 10,000회이며, 원시 응답은 results/raw/_pages/ 에 캐시되어
+# 재실행 시 재요청하지 않는다.
+nara:
+  api_base: "https://catalog.archives.gov/api/v2"
+  page_size: 200
+  max_pages: 10
+  sleep_sec: 0.5
+  max_retries: 4
+  # Swagger(https://catalog.archives.gov/api/v2/api-docs/)의 파라미터명을
+  # 그대로 넣는 통로. 서버측 필드명이 바뀌어도 여기만 고치면 된다.
+  extra_params:
+    # availableOnline: true
+    # typeOfMaterials: "Photographs and other Graphic Materials"
+  queries:
+    - id: korea_liberation
+      q: "Korea"
+      start_year: 1945
+      end_year: 1948
+    - id: korean_war
+      q: "Korean War"
+      start_year: 1950
+      end_year: 1953
+    - id: usamgik
+      q: "United States Army Military Government in Korea"
+      start_year: 1945
+      end_year: 1949
+
+# ---------------- 2. 정제 ----------------
+clean:
+  min_title_len: 4
+  drop_empty_description: false
+  dedup_similarity: 0.92    # 제목 문자 3-gram 자카드 임계값
+
+# ---------------- 3. 발굴(discovery) ----------------
+discovery:
+  methods:
+    - lexical        # TF-IDF 코사인 (베이스라인)
+    - embedding      # 문장 임베딩 코사인 (제안 방법)
+  embedding_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  embedding_fallback: hashing   # 모델 미설치 시 해싱 벡터로 대체(재현성 유지)
+  top_k: [5, 10, 20, 50]
+
+# ---------------- 4. 평가 ----------------
+evaluate:
+  primary_k: 10
+  bootstrap_n: 2000
+  ci_level: 0.95
+  # 신뢰구간의 재표집 단위: query(토픽) | judged_unit
+  #  - query      : 쿼리를 복원추출하고, 표본마다 쿼리별 지표의 평균을 다시 계산한다.
+  #                 정보검색 평가의 표준(토픽 부트스트랩)이며 지표가 평균의 평균이라 정합적이다.
+  #  - judged_unit: 판정 문서를 복원추출한다. 분모(정답 수)가 표본마다 변해
+  #                 재현율 지표에서 구간이 점추정을 벗어나는 편향이 생긴다(2026-12-08 수정).
+  ci_unit: query
+  # 쿼리 수가 이보다 적으면 신뢰구간을 "거친 추정"으로 표시한다.
+  ci_min_queries: 8
+
+# ---------------- 3.5 랭킹 융합 ----------------
+fusion:
+  enabled: true
+  name: rrf              # 결과 열 이름(method 값)
+  rrf_k: 60              # RRF 상수. 순위만 쓰므로 점수 스케일에 영향받지 않는다.
+
+# ---------------- 3.7 판정 풀 ----------------
+pool:
+  depth: 50              # 각 방법 상위 k건의 합집합을 판정 대상으로 삼는다. 0이면 top_k 최대값.
+
+# ---------------- 8. 민감도 분석 ----------------
+sensitivity:
+  dedup_thresholds: [0.86, 0.92, 0.95]
+  gold_rules: [agree_only, adjudicated_first, either_relevant]
+
+# ---------------- 5. 코더 간 신뢰도 ----------------
+irr:
+  coders: [coder_a, coder_b]
+  label_column: relevant
+  metrics: [cohen_kappa, krippendorff_alpha, gwet_ac1]
+
+# ---------------- 6. 합성 fixture (오프라인 검증용) ----------------
+fixture:
+  n_records: 400
+  n_topics: 6
+  n_annotated: 150
+  disagreement_rate: 0.12

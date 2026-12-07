@@ -1,0 +1,14 @@
+results/
+logs/
+manuscript/_manuscript/
+manuscript/.quarto/
+manuscript/_assets/
+data/fixtures/
+__pycache__/
+*.pyc
+.snakemake/
+*.parquet
+.env
+.venv/
+reports/design-17/shots/
+reports/*.png

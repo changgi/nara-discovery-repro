@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nara-discovery-repro"
+version = "1.0.0"
+description = "NARA 소장기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 재현 파이프라인"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "송창기" }]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.26",
+  "scikit-learn>=1.4",
+  "matplotlib>=3.8",
+  "pyarrow>=15.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+full = ["snakemake>=8.0", "tabulate>=0.9", "requests>=2.31"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+nara-repro = "scripts.reproduce:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"

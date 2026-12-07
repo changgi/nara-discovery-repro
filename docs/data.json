@@ -1,0 +1,590 @@
+{
+ "meta": {
+  "generated_at": "2026-12-07T23:09:44+00:00",
+  "pipeline_generated_at": "2026-12-07T23:09:44+00:00",
+  "git_commit": "unversioned",
+  "config_sha256_12": "249163991e97",
+  "seed": 20260729,
+  "offline_mode": true,
+  "packages": {
+   "python": "3.12.16",
+   "numpy": "2.5.4",
+   "pandas": "3.1.2",
+   "scikit-learn": "1.9.1",
+   "matplotlib": "3.11.2",
+   "snakemake": "9.27.2"
+  },
+  "title": "NARA 발굴 재현 파이프라인"
+ },
+ "corpus": {
+  "collected": 564,
+  "analyzed": 392,
+  "exact_dup": 164,
+  "near_dup": 8,
+  "short_title": 0,
+  "retention_pct": 69.50354609929079,
+  "dedup_threshold": 0.92
+ },
+ "gold": {
+  "annotated": 150,
+  "resolved": 133,
+  "unresolved": 17,
+  "relevant": 24,
+  "queries": 3,
+  "prevalence": 0.18045112781954886,
+  "pool": {
+   "depth": 50,
+   "methods": [
+    "lexical",
+    "embedding",
+    "rrf"
+   ],
+   "n_queries": 3,
+   "n_pool": 189,
+   "n_pool_per_query": {
+    "korea_liberation": 86,
+    "korean_war": 50,
+    "usamgik": 53
+   },
+   "n_unique_contribution": {
+    "lexical": 16,
+    "embedding": 22,
+    "rrf": 0
+   },
+   "overlap_rate": 0.798941798941799,
+   "coders": [
+    "coder_a",
+    "coder_b"
+   ],
+   "n_judgments_required": 378,
+   "est_minutes_per_coder": 94.5,
+   "seed": 20260729
+  }
+ },
+ "evaluation": {
+  "primary_k": 10,
+  "bootstrap_n": 2000,
+  "ci_level": 0.95,
+  "ci_unit": "query",
+  "ci_coarse": true,
+  "top_k": [
+   5,
+   10,
+   20,
+   50
+  ],
+  "methods": [
+   {
+    "method": "lexical",
+    "backend": "tfidf",
+    "per_k": {
+     "5": {
+      "precision": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "recall": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.1765,
+       "lo": 0.0,
+       "hi": 0.5296
+      }
+     },
+     "10": {
+      "precision": {
+       "value": 0.2,
+       "lo": 0.1,
+       "hi": 0.3
+      },
+      "recall": {
+       "value": 0.3074,
+       "lo": 0.1,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2502,
+       "lo": 0.0694,
+       "hi": 0.5296
+      }
+     },
+     "20": {
+      "precision": {
+       "value": 0.1333,
+       "lo": 0.1,
+       "hi": 0.15
+      },
+      "recall": {
+       "value": 0.3778,
+       "lo": 0.2,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2853,
+       "lo": 0.1204,
+       "hi": 0.5296
+      }
+     },
+     "50": {
+      "precision": {
+       "value": 0.16,
+       "lo": 0.1,
+       "hi": 0.2
+      },
+      "recall": {
+       "value": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "ndcg": {
+       "value": 0.5372,
+       "lo": 0.4551,
+       "hi": 0.668
+      }
+     }
+    }
+   },
+   {
+    "method": "embedding",
+    "backend": "hashing-svd128",
+    "per_k": {
+     "5": {
+      "precision": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "recall": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2331,
+       "lo": 0.0,
+       "hi": 0.6992
+      }
+     },
+     "10": {
+      "precision": {
+       "value": 0.1667,
+       "lo": 0.0,
+       "hi": 0.3
+      },
+      "recall": {
+       "value": 0.2741,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2836,
+       "lo": 0.0,
+       "hi": 0.6992
+      }
+     },
+     "20": {
+      "precision": {
+       "value": 0.1333,
+       "lo": 0.1,
+       "hi": 0.15
+      },
+      "recall": {
+       "value": 0.3778,
+       "lo": 0.2,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.3367,
+       "lo": 0.1048,
+       "hi": 0.6992
+      }
+     },
+     "50": {
+      "precision": {
+       "value": 0.16,
+       "lo": 0.1,
+       "hi": 0.2
+      },
+      "recall": {
+       "value": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "ndcg": {
+       "value": 0.5876,
+       "lo": 0.4411,
+       "hi": 0.8331
+      }
+     }
+    }
+   },
+   {
+    "method": "rrf",
+    "backend": "rrf(k=60) over lexical+embedding",
+    "per_k": {
+     "5": {
+      "precision": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "recall": {
+       "value": 0.2,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.1765,
+       "lo": 0.0,
+       "hi": 0.5296
+      }
+     },
+     "10": {
+      "precision": {
+       "value": 0.1667,
+       "lo": 0.0,
+       "hi": 0.3
+      },
+      "recall": {
+       "value": 0.2741,
+       "lo": 0.0,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2271,
+       "lo": 0.0,
+       "hi": 0.5296
+      }
+     },
+     "20": {
+      "precision": {
+       "value": 0.1333,
+       "lo": 0.1,
+       "hi": 0.15
+      },
+      "recall": {
+       "value": 0.3778,
+       "lo": 0.2,
+       "hi": 0.6
+      },
+      "ndcg": {
+       "value": 0.2795,
+       "lo": 0.1029,
+       "hi": 0.5296
+      }
+     },
+     "50": {
+      "precision": {
+       "value": 0.16,
+       "lo": 0.1,
+       "hi": 0.2
+      },
+      "recall": {
+       "value": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "ndcg": {
+       "value": 0.5301,
+       "lo": 0.4368,
+       "hi": 0.6648
+      }
+     }
+    }
+   }
+  ],
+  "per_query_ndcg": {
+   "lexical": {
+    "korean_war": 0.15166831491748423,
+    "korea_liberation": 0.06943122193677728,
+    "usamgik": 0.5296347172140421
+   },
+   "embedding": {
+    "korean_war": 0.15166831491748423,
+    "korea_liberation": 0.0,
+    "usamgik": 0.6992148198508501
+   },
+   "rrf": {
+    "korean_war": 0.15166831491748423,
+    "korea_liberation": 0.0,
+    "usamgik": 0.5296347172140421
+   }
+  },
+  "delta": {
+   "mean": 0.032765653154030246,
+   "lo": -0.06943122193677728,
+   "hi": 0.16958010263680812,
+   "point": 0.033382960233343584,
+   "excludes_zero": false,
+   "p_gt_zero": 0.703,
+   "label": "embedding − lexical (nDCG)"
+  }
+ },
+ "irr": {
+  "overall": {
+   "percent_agreement": {
+    "value": 0.8867,
+    "lo": 0.8333,
+    "hi": 0.9333
+   },
+   "cohen_kappa": {
+    "value": 0.6698,
+    "lo": 0.5103,
+    "hi": 0.7946
+   },
+   "krippendorff_alpha": {
+    "value": 0.6672,
+    "lo": 0.4994,
+    "hi": 0.7945
+   },
+   "gwet_ac1": {
+    "value": 0.8284,
+    "lo": 0.7333,
+    "hi": 0.9043
+   }
+  },
+  "per_query": [
+   {
+    "query": "korea_liberation",
+    "metric": "percent_agreement",
+    "value": 0.9412,
+    "n": 51.0
+   },
+   {
+    "query": "korea_liberation",
+    "metric": "cohen_kappa",
+    "value": 0.8317,
+    "n": 51.0
+   },
+   {
+    "query": "korea_liberation",
+    "metric": "krippendorff_alpha",
+    "value": 0.8332,
+    "n": 51.0
+   },
+   {
+    "query": "korea_liberation",
+    "metric": "gwet_ac1",
+    "value": 0.9096,
+    "n": 51.0
+   },
+   {
+    "query": "korean_war",
+    "metric": "percent_agreement",
+    "value": 0.8421,
+    "n": 57.0
+   },
+   {
+    "query": "korean_war",
+    "metric": "cohen_kappa",
+    "value": 0.5721,
+    "n": 57.0
+   },
+   {
+    "query": "korean_war",
+    "metric": "krippendorff_alpha",
+    "value": 0.567,
+    "n": 57.0
+   },
+   {
+    "query": "korean_war",
+    "metric": "gwet_ac1",
+    "value": 0.7527,
+    "n": 57.0
+   },
+   {
+    "query": "usamgik",
+    "metric": "percent_agreement",
+    "value": 0.881,
+    "n": 42.0
+   },
+   {
+    "query": "usamgik",
+    "metric": "cohen_kappa",
+    "value": 0.6038,
+    "n": 42.0
+   },
+   {
+    "query": "usamgik",
+    "metric": "krippendorff_alpha",
+    "value": 0.599,
+    "n": 42.0
+   },
+   {
+    "query": "usamgik",
+    "metric": "gwet_ac1",
+    "value": 0.8315,
+    "n": 42.0
+   }
+  ],
+  "n_units": 150,
+  "n_disagreements": 17
+ },
+ "sensitivity": {
+  "dedup_thresholds": "0.86, 0.92, 0.95",
+  "n_range": "391-393",
+  "spread_pct": 0.5,
+  "gold_rules": "agreement, coder_a, coder_b, union",
+  "stable": false,
+  "rows": [
+   {
+    "parameter": "dedup_similarity",
+    "value": "0.86",
+    "method": "",
+    "n_gold": null,
+    "n_relevant": null,
+    "n_analyzed": 391.0,
+    "n_dropped": 9.0,
+    "ndcg": null
+   },
+   {
+    "parameter": "dedup_similarity",
+    "value": "0.92",
+    "method": "",
+    "n_gold": null,
+    "n_relevant": null,
+    "n_analyzed": 392.0,
+    "n_dropped": 8.0,
+    "ndcg": null
+   },
+   {
+    "parameter": "dedup_similarity",
+    "value": "0.95",
+    "method": "",
+    "n_gold": null,
+    "n_relevant": null,
+    "n_analyzed": 393.0,
+    "n_dropped": 7.0,
+    "ndcg": null
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "agreement",
+    "method": "lexical",
+    "n_gold": 133.0,
+    "n_relevant": 24.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2502
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "agreement",
+    "method": "embedding",
+    "n_gold": 133.0,
+    "n_relevant": 24.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2836
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "agreement",
+    "method": "rrf",
+    "n_gold": 133.0,
+    "n_relevant": 24.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2271
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_a",
+    "method": "lexical",
+    "n_gold": 150.0,
+    "n_relevant": 26.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2258
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_a",
+    "method": "embedding",
+    "n_gold": 150.0,
+    "n_relevant": 26.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2592
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_a",
+    "method": "rrf",
+    "n_gold": 150.0,
+    "n_relevant": 26.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2027
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_b",
+    "method": "lexical",
+    "n_gold": 150.0,
+    "n_relevant": 39.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2333
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_b",
+    "method": "embedding",
+    "n_gold": 150.0,
+    "n_relevant": 39.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2239
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "coder_b",
+    "method": "rrf",
+    "n_gold": 150.0,
+    "n_relevant": 39.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.1889
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "union",
+    "method": "lexical",
+    "n_gold": 150.0,
+    "n_relevant": 41.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2333
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "union",
+    "method": "embedding",
+    "n_gold": 150.0,
+    "n_relevant": 41.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.2239
+   },
+   {
+    "parameter": "gold_rule",
+    "value": "union",
+    "method": "rrf",
+    "n_gold": 150.0,
+    "n_relevant": 41.0,
+    "n_analyzed": null,
+    "n_dropped": null,
+    "ndcg": 0.1889
+   }
+  ]
+ },
+ "provenance": {
+  "keys": 96,
+  "manifest": "results/final/stats_manifest.md"
+ }
+}

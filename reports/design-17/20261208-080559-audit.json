@@ -1,0 +1,631 @@
+{
+  "meta": {
+    "generated_at": "2026-12-08 08:06:07 KST",
+    "version": "1.1.0",
+    "browser": "159.0.8154.6",
+    "python": "3.12.16",
+    "platform": "Linux-6.12.118-guest-1.2-x86_64-with-glibc2.41",
+    "viewports": {
+      "desktop": [
+        1920,
+        1080
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    },
+    "json_path": "work/claude-recover-batch3/nara-repro/reports/design-17/20261208-080559-audit.json",
+    "md_path": "work/claude-recover-batch3/nara-repro/reports/design-17/20261208-080559-audit.md",
+    "reference": "references/design-17-sites.md"
+  },
+  "sites": [
+    {
+      "url": "http://127.0.0.1:59861/index.html",
+      "label": "127.0.0.1:59861",
+      "desktop": {
+        "viewport": {
+          "width": 1920,
+          "height": 1080,
+          "kind": "desktop"
+        },
+        "url": "http://127.0.0.1:59861/index.html",
+        "label": "127.0.0.1:59861",
+        "status": 200,
+        "navError": null,
+        "metrics": {
+          "doc": {
+            "title": "NARA 발굴 재현 파이프라인 — 지표 대시보드",
+            "lang": "ko",
+            "url": "http://127.0.0.1:59861/index.html",
+            "readyState": "complete",
+            "bodyHeight": 6074,
+            "pageHeight": 6074
+          },
+          "overflow": {
+            "px": 0,
+            "viewportW": 1920,
+            "scrollW": 1920,
+            "offenders": []
+          },
+          "type": {
+            "bodySize": 14,
+            "bodySamples": 34,
+            "rootSize": 16,
+            "h1Size": 62,
+            "ratio": 4.43,
+            "h1Count": 1,
+            "h2Count": 6,
+            "h3Count": 6,
+            "h2Size": 30,
+            "h3Size": 15,
+            "h1Text": "숫자를 손으로 쓰지 않는 논문",
+            "h1Texts": [
+              "숫자를 손으로 쓰지 않는 논문"
+            ],
+            "h2Text": "수집에서 분석 대상까지",
+            "h3Text": "실행 — 파이프라인 한 번",
+            "fontFamilies": [
+              "-apple-system",
+              "SF Mono"
+            ],
+            "fontFamilyCount": 2
+          },
+          "footer": {
+            "found": true,
+            "height": 326,
+            "links": 4,
+            "hasCopyright": true,
+            "hasSource": true,
+            "text": "NARA 발굴 재현 파이프라인 해외 소장 한국 기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 연구 소프트웨어. 원고의 모든 수치는 results/final/stats.json을 경유합니다. 바로가기 GitHub 저장소 README · 재현 절차 원고 (Quarto) 연계 논문 v20 출처 · 라이선스 데이터: NARA Catalog API v2 (공개 메타데이터) 라이선스: MIT",
+            "tag": "footer"
+          },
+          "motion": {
+            "scanned": 523,
+            "transitioned": 28,
+            "animatedEls": 10,
+            "infiniteAnimations": 0,
+            "layoutTransitionCount": 0,
+            "longTransitionCount": 0,
+            "layoutTransitions": [],
+            "longTransitions": [],
+            "runningAnimations": 0,
+            "totalAnimations": 10
+          },
+          "touch": {
+            "total": 15,
+            "compliant": 8,
+            "hardCount": 0,
+            "softCount": 7,
+            "hard": [],
+            "soft": [
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 90,
+                "h": 32,
+                "label": "GitHub 저장소"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 123,
+                "h": 32,
+                "label": "README · 재현 절차"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 85,
+                "h": 32,
+                "label": "원고 (Quarto)"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 83,
+                "h": 32,
+                "label": "연계 논문 v20"
+              }
+            ]
+          },
+          "contrast": {
+            "checked": 300,
+            "pass": 300,
+            "fail": 0,
+            "unknown": 0,
+            "worst": []
+          },
+          "hero": {
+            "h1InViewport": true,
+            "ctaInViewport": 1,
+            "ctaTexts": [
+              "저장소 열기"
+            ],
+            "linksInViewport": 4
+          },
+          "depth": {
+            "bodyBgImage": true,
+            "layeredSections": 1,
+            "shadowCards": 0,
+            "gradientCount": 2,
+            "paperSignal": true
+          },
+          "icons": {
+            "svgCount": 1,
+            "strokeWidths": []
+          },
+          "metaSeo": {
+            "icons": [
+              {
+                "rel": "icon",
+                "href": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F5E57'/%3E%3Cpath d='M8 22V10h3.2l7 8v-8H22v12h-3.2l-7-8v8z' fill='%23F4F1EA'/%3E%3C/svg%3E",
+                "type": "",
+                "sizes": ""
+              }
+            ],
+            "iconDoublePrefix": 0,
+            "iconDataEmpty": 0,
+            "ogImage": "https://changgi.github.io/nara-discovery-repro/og.png",
+            "ogUrl": "https://changgi.github.io/nara-discovery-repro/",
+            "ogImageWidth": "1200",
+            "ogImageHeight": "630",
+            "ogTitle": "NARA 발굴 재현 파이프라인 — 지표 대시보드",
+            "twitterCard": "summary_large_image",
+            "twitterImage": "",
+            "canonical": "https://changgi.github.io/nara-discovery-repro/",
+            "canonicalCount": 1,
+            "themeColor": "#0F5E57"
+          },
+          "clipGuard": {
+            "html": "clip",
+            "body": "visible"
+          },
+          "tokens": {
+            "cssCustomProperties": 15
+          },
+          "sections": {
+            "sectionCount": 6,
+            "navCount": 0
+          }
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "warnings": [],
+        "css": {
+          "reducedMotionQuery": true,
+          "hasWillChange": false,
+          "blockedSheets": 0,
+          "bytes": 14207,
+          "keyframes": 2,
+          "customProperties": 15
+        },
+        "motionProbe": {
+          "normal": {
+            "animated": 10,
+            "transitions": 28,
+            "running": 0
+          },
+          "reduce": {
+            "animated": 0,
+            "transitions": 0,
+            "running": 0
+          }
+        },
+        "overflowTrace": {
+          "max": 0,
+          "at": 0,
+          "final": 0,
+          "samples": 90
+        },
+        "faviconIco": null,
+        "hydration": {
+          "mismatch": false,
+          "samples": []
+        },
+        "screenshot": "work/claude-recover-batch3/nara-repro/reports/design-17/shots/127.0.0.1-59861-index.html-1920x1080.png",
+        "durationMs": 2511
+      },
+      "mobile": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "kind": "mobile"
+        },
+        "url": "http://127.0.0.1:59861/index.html",
+        "label": "127.0.0.1:59861",
+        "status": 200,
+        "navError": null,
+        "metrics": {
+          "doc": {
+            "title": "NARA 발굴 재현 파이프라인 — 지표 대시보드",
+            "lang": "ko",
+            "url": "http://127.0.0.1:59861/index.html",
+            "readyState": "complete",
+            "bodyHeight": 9682,
+            "pageHeight": 9682
+          },
+          "overflow": {
+            "px": 0,
+            "viewportW": 390,
+            "scrollW": 390,
+            "offenders": []
+          },
+          "type": {
+            "bodySize": 14,
+            "bodySamples": 34,
+            "rootSize": 16,
+            "h1Size": 34,
+            "ratio": 2.43,
+            "h1Count": 1,
+            "h2Count": 6,
+            "h3Count": 6,
+            "h2Size": 22,
+            "h3Size": 15,
+            "h1Text": "숫자를 손으로 쓰지 않는 논문",
+            "h1Texts": [
+              "숫자를 손으로 쓰지 않는 논문"
+            ],
+            "h2Text": "수집에서 분석 대상까지",
+            "h3Text": "실행 — 파이프라인 한 번",
+            "fontFamilies": [
+              "-apple-system",
+              "SF Mono"
+            ],
+            "fontFamilyCount": 2
+          },
+          "footer": {
+            "found": true,
+            "height": 670,
+            "links": 4,
+            "hasCopyright": true,
+            "hasSource": true,
+            "text": "NARA 발굴 재현 파이프라인 해외 소장 한국 기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 연구 소프트웨어. 원고의 모든 수치는 results/final/stats.json을 경유합니다. 바로가기 GitHub 저장소 README · 재현 절차 원고 (Quarto) 연계 논문 v20 출처 · 라이선스 데이터: NARA Catalog API v2 (공개 메타데이터) 라이선스: MIT",
+            "tag": "footer"
+          },
+          "motion": {
+            "scanned": 523,
+            "transitioned": 28,
+            "animatedEls": 10,
+            "infiniteAnimations": 0,
+            "layoutTransitionCount": 0,
+            "longTransitionCount": 0,
+            "layoutTransitions": [],
+            "longTransitions": [],
+            "runningAnimations": 0,
+            "totalAnimations": 10
+          },
+          "touch": {
+            "total": 15,
+            "compliant": 8,
+            "hardCount": 0,
+            "softCount": 7,
+            "hard": [],
+            "soft": [
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "li > div.cmd > button",
+                "w": 44,
+                "h": 36,
+                "label": "복사"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 90,
+                "h": 32,
+                "label": "GitHub 저장소"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 123,
+                "h": 32,
+                "label": "README · 재현 절차"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 85,
+                "h": 32,
+                "label": "원고 (Quarto)"
+              },
+              {
+                "path": "ul > li > a",
+                "w": 83,
+                "h": 32,
+                "label": "연계 논문 v20"
+              }
+            ]
+          },
+          "contrast": {
+            "checked": 300,
+            "pass": 300,
+            "fail": 0,
+            "unknown": 0,
+            "worst": []
+          },
+          "hero": {
+            "h1InViewport": true,
+            "ctaInViewport": 1,
+            "ctaTexts": [
+              "저장소 열기"
+            ],
+            "linksInViewport": 4
+          },
+          "depth": {
+            "bodyBgImage": true,
+            "layeredSections": 1,
+            "shadowCards": 0,
+            "gradientCount": 2,
+            "paperSignal": true
+          },
+          "icons": {
+            "svgCount": 1,
+            "strokeWidths": []
+          },
+          "metaSeo": {
+            "icons": [
+              {
+                "rel": "icon",
+                "href": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F5E57'/%3E%3Cpath d='M8 22V10h3.2l7 8v-8H22v12h-3.2l-7-8v8z' fill='%23F4F1EA'/%3E%3C/svg%3E",
+                "type": "",
+                "sizes": ""
+              }
+            ],
+            "iconDoublePrefix": 0,
+            "iconDataEmpty": 0,
+            "ogImage": "https://changgi.github.io/nara-discovery-repro/og.png",
+            "ogUrl": "https://changgi.github.io/nara-discovery-repro/",
+            "ogImageWidth": "1200",
+            "ogImageHeight": "630",
+            "ogTitle": "NARA 발굴 재현 파이프라인 — 지표 대시보드",
+            "twitterCard": "summary_large_image",
+            "twitterImage": "",
+            "canonical": "https://changgi.github.io/nara-discovery-repro/",
+            "canonicalCount": 1,
+            "themeColor": "#0F5E57"
+          },
+          "clipGuard": {
+            "html": "clip",
+            "body": "visible"
+          },
+          "tokens": {
+            "cssCustomProperties": 15
+          },
+          "sections": {
+            "sectionCount": 6,
+            "navCount": 0
+          }
+        },
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "warnings": [],
+        "css": {
+          "reducedMotionQuery": true,
+          "hasWillChange": false,
+          "blockedSheets": 0,
+          "bytes": 14207,
+          "keyframes": 2,
+          "customProperties": 15
+        },
+        "motionProbe": {
+          "normal": {
+            "animated": 10,
+            "transitions": 28,
+            "running": 0
+          },
+          "reduce": {
+            "animated": 0,
+            "transitions": 0,
+            "running": 0
+          }
+        },
+        "overflowTrace": {
+          "max": 0,
+          "at": 0,
+          "final": 0,
+          "samples": 92
+        },
+        "faviconIco": null,
+        "hydration": {
+          "mismatch": false,
+          "samples": []
+        },
+        "screenshot": "work/claude-recover-batch3/nara-repro/reports/design-17/shots/127.0.0.1-59861-index.html-390x844.png",
+        "durationMs": 2136
+      },
+      "scored": {
+        "criteria": [
+          {
+            "key": "overflow",
+            "name": "① 가로 넘침 0",
+            "ref": "Mobbin / BeUI",
+            "max": 20,
+            "score": 20,
+            "status": "pass",
+            "summary": "넘침 0px (390) · 넘침 0px (1920)",
+            "evidence": [
+              "1920px — 스크롤 폭 1920px / 뷰포트 1920px · 넘침 0px",
+              "390px — 스크롤 폭 390px / 뷰포트 390px · 넘침 0px"
+            ]
+          },
+          {
+            "key": "errors",
+            "name": "② 콘솔·페이지 오류 0",
+            "ref": "안정성",
+            "max": 15,
+            "score": 15.0,
+            "status": "pass",
+            "summary": "오류 0건 (1920 0 · 390 0)",
+            "evidence": [
+              "콘솔 오류 0 · 페이지 예외 0"
+            ]
+          },
+          {
+            "key": "type",
+            "name": "③ 타이포 위계",
+            "ref": "Font in Logo / Recent Design",
+            "max": 15,
+            "score": 13.5,
+            "status": "pass",
+            "summary": "H1/본문 4.43:1 · H1 1개",
+            "evidence": [
+              "본문 14px · H1 62px → 비율 **4.43:1** (기준 1.6:1)",
+              "H1 1개 · H2 6개 · H3 6개",
+              "크기: H1 62.0px / H2 30.0px / H3 15.0px",
+              "H1 문구: “숫자를 손으로 쓰지 않는 논문”",
+              "⚠️ 본문 14.0px — 16px 권장",
+              "폰트 계열 2종 사용: -apple-system, SF Mono"
+            ]
+          },
+          {
+            "key": "footer",
+            "name": "④ 푸터 구조",
+            "ref": "Footer Design",
+            "max": 15,
+            "score": 15.0,
+            "status": "pass",
+            "summary": "푸터 있음 · 링크 4개",
+            "evidence": [
+              "푸터 발견 (`footer`, 높이 326px)",
+              "링크 4개 · 저작권 표기 있음 · 출처/버전/약관 있음",
+              "문구: “NARA 발굴 재현 파이프라인 해외 소장 한국 기록 발굴 방법론의 정량 지표를 단일 명령으로 재생성하는 연구 소프트웨어. 원고의 모든 수치는 results/final/stats.json을 경유합니다. 바로가기 GitHub 저장소 README · 재현 절차 원고 (Quarto) 연계 논문”"
+            ]
+          },
+          {
+            "key": "motion",
+            "name": "⑤ 60fps·reduced-motion",
+            "ref": "60FPS / Motion in Design",
+            "max": 15,
+            "score": 15.0,
+            "status": "pass",
+            "summary": "reduced-motion 대응 · 레이아웃 트랜지션 0개",
+            "evidence": [
+              "`prefers-reduced-motion` CSS 있음 · 기능 반응 확인 (애니메이션 38개 → 0개)",
+              "레이아웃 속성 트랜지션 0개 (width·height·top·left 등 → GPU 비친화)",
+              "0.3초 초과 트랜지션 0개 · 정의된 @keyframes 2개"
+            ]
+          },
+          {
+            "key": "touch",
+            "name": "⑥ 터치 타겟",
+            "ref": "BeUI / Mobbin",
+            "max": 10,
+            "score": 7.7,
+            "status": "warn",
+            "summary": "44px 충족률 53.3% (15개)",
+            "evidence": [
+              "390px 상호작용 요소 15개 중 44px 미만 7개 (작은 타겟 0개 · 24~43px 7개) → 충족률 53.3%",
+              "약간 작음 `li > div.cmd > button` 44×36px “복사”",
+              "약간 작음 `li > div.cmd > button` 44×36px “복사”",
+              "약간 작음 `li > div.cmd > button` 44×36px “복사”"
+            ]
+          },
+          {
+            "key": "contrast",
+            "name": "⑦ 명도 대비",
+            "ref": "WCAG AA",
+            "max": 10,
+            "score": 10.0,
+            "status": "pass",
+            "summary": "통과율 100.0% (300/300)",
+            "evidence": [
+              "검사 300개 · 통과 300개 (100.0%) · 미달 0개 · 판정불가(배경 이미지) 0개"
+            ]
+          }
+        ],
+        "total": 96.2,
+        "grade": "A",
+        "measured": true,
+        "max": 100,
+        "summary": {
+          "title": "NARA 발굴 재현 파이프라인 — 지표 대시보드",
+          "status": 200,
+          "desktop": {
+            "overflowPx": 0,
+            "errors": 0,
+            "h1": "숫자를 손으로 쓰지 않는 논문",
+            "bodyHeight": 6074,
+            "durationMs": 2511
+          },
+          "mobile": {
+            "overflowPx": 0,
+            "errors": 0,
+            "touchTotal": 15,
+            "durationMs": 2136
+          }
+        }
+      },
+      "gate": {
+        "checks": [
+          {
+            "key": "favicon",
+            "status": "pass",
+            "evidence": [
+              "icon `icon` href `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='`"
+            ]
+          },
+          {
+            "key": "share_card",
+            "status": "pass",
+            "evidence": [
+              "og:image `https://changgi.github.io/nara-discovery-repro/og.png` · og:image:width×height 1200×630",
+              "og:url `https://changgi.github.io/nara-discovery-repro/` · canonical `https://changgi.github.io/nara-discovery-repro/` · twitter:card `summary_large_image`"
+            ]
+          },
+          {
+            "key": "hydration",
+            "status": "pass",
+            "evidence": [
+              "콘솔 오류 0 · 페이지 예외 0 · 하이드레이션 신호 없음"
+            ]
+          },
+          {
+            "key": "mobile_width",
+            "status": "pass",
+            "evidence": [
+              "로딩 중 최대 넘침 0px (t=0ms, 샘플 92) · settle 후 0px",
+              "`overflow-x` html=clip · body=visible"
+            ]
+          }
+        ],
+        "failed": 0,
+        "warned": 0,
+        "passed": 4,
+        "ok": true
+      },
+      "actions": [
+        {
+          "priority": "P2",
+          "title": "모바일 터치 타겟 44×44px",
+          "detail": "44px 미만 7개. 버튼·아이콘 링크에 `min-height:44px; min-width:44px; display:inline-flex; align-items:center`, 칩 사이 간격 `gap:8px` 이상."
+        }
+      ]
+    }
+  ]
+}

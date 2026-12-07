@@ -1,0 +1,33 @@
+project:
+  type: manuscript
+
+manuscript:
+  article: index.qmd
+  notebooks: []
+  resources:
+    - ../results/figures
+    - ../results/tables
+
+execute:
+  freeze: false      # 수치가 항상 최신 stats.json 을 따르도록 캐시하지 않는다
+  echo: false
+  warning: false
+
+format:
+  html:
+    toc: true
+    number-sections: true
+    theme: cosmo
+  docx:
+    number-sections: true
+    # reference-doc: reference.docx   # 회사 양식이 있으면 이 줄을 켜고 파일을 둔다
+  jats: default
+  # 저널이 LaTeX 을 요구하면 아래를 활성화 (tinytex 필요)
+  # pdf:
+  #   documentclass: article
+  #   number-sections: true
+
+bibliography: references.bib
+csl: https://www.zotero.org/styles/chicago-author-date
+
+lang: ko
