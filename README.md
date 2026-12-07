@@ -12,13 +12,15 @@
 | 항목 | 값 |
 | --- | --- |
 | 실행 | `python scripts/reproduce.py --jobs 4` (약 60초, 오프라인 fixture) |
-| 검증 | `python scripts/verify_repro.py` → PASS/FAIL · 불변식 7종 |
+| 검증 | `python scripts/verify_repro.py` → PASS/FAIL · 불변식 5종 |
 | 검수 | `python harness/check.py --with-tests` → 7게이트 |
 | 시험 | `pytest` 52건 |
 | 대시보드 | GitHub Pages 1쪽 — design-17 **100.0 A+** · UI Craft **100.0 A+** (1920/390 넘침 0, 콘솔 오류 0) |
 | 라이선스 | MIT |
 
-대시보드: <https://changgi.github.io/nara-discovery-repro/>
+대시보드
+- GitHub Pages: <https://changgi.github.io/nara-discovery-repro/>
+- Vercel (무과금 prebuilt): <https://nara-discovery-repro.vercel.app/>
 
 ---
 
