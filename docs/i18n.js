@@ -149,6 +149,12 @@
   var ds = (script && script.dataset) || {};
   var theme = ds.theme || 'light';
   var slotSel = ds.slot || '';
+  /* parts the site fills itself (chat messages, live output) are never rewritten */
+  var SKIP_SEL = ds.skip || '';
+  function skipped(el) {
+    if (!SKIP_SEL || !el || !el.closest) return false;
+    try { return !!el.closest(SKIP_SEL); } catch (e) { return false; }
+  }
 
   var params;
   try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
@@ -225,6 +231,7 @@
     var els = root.querySelectorAll('[placeholder],[aria-label],[title],[alt],[aria-description]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
+      if (skipped(el)) continue;
       for (var j = 0; j < ATTRS.length; j++) {
         var a = ATTRS[j], v = el.getAttribute(a);
         if (!v || !KO.test(v)) continue;
@@ -254,6 +261,7 @@
     var jobs = [], n, t, r;
     while ((n = walker.nextNode())) {
       if (!n.nodeValue || !KO.test(n.nodeValue)) continue;
+      if (skipped(n.parentElement)) continue;
       t = lookup(n.nodeValue);
       if (t != null) { jobs.push([n, t, 1]); continue; }
       var pl = applyLines(n);
@@ -275,15 +283,20 @@
      its own <a> markup, so links, buttons, images and players keep working. */
   var BLOCK_SEL = 'h1,h2,h3,h4,h5,h6,p,li,td,th,summary,figcaption,dt,dd,blockquote,caption,label,div,strong,em,b,small';
   var GUARD = 'a,button,input,select,textarea,img,svg,video,iframe,audio,[role="button"],[onclick]';
+  /* never rewrite a container the site renders into (charts, tables, id'd nodes):
+     replacing its innerHTML destroys the nodes its own script still holds. */
+  var KEEP = 'canvas,svg,[id],table,ul,ol,pre,code';
 
   function applyBlocks(root) {
     var els = root.querySelectorAll(BLOCK_SEL);
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (!el.children.length) continue;
+      if (skipped(el)) continue;
       if (!KO.test(el.textContent)) continue;
       var t = lookup(el.innerText) || lookup(el.textContent);
       if (t == null) continue;
+      if (el.querySelector(KEEP)) continue;
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1 && t.indexOf('<button') === -1) continue;
       el.innerHTML = t;
     }
