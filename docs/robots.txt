@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://changgi.github.io/nara-discovery-repro/sitemap.xml
